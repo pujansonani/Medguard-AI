@@ -35,3 +35,5 @@ rich>=13.7.0
 pytest>=7.4.0
 pytest-asyncio>=0.23.0
 requests>=2.31.0
+
+pyarrow>=16.0.0
