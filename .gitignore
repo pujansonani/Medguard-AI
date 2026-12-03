@@ -54,3 +54,22 @@ experiments/mlruns/
 # OS
 .DS_Store
 Thumbs.db
+
+# CI/CD generated files
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+test-results.xml
+htmlcov/
+*.log
+
+# Confidential files
+.env.*
+!.env.example
+*.pem
+*.key
+data/raw/
+data/interim/
+data/cache/
+data/processed/
