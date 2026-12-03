@@ -2,7 +2,7 @@
  * MEDGUARD AI — Unified Application Engine
  * Single DOMContentLoaded, single tab router, no conflicts, no lag.
  */
-const API_BASE = "http://localhost:8001";
+const API_BASE = window.location.origin;
 (function () {
   'use strict';
 
