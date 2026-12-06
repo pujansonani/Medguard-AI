@@ -285,7 +285,7 @@ section[id] {
 <div class="row">
 <a class="button" href="./">Clinical Dashboard</a>
 <button onclick="window.print()">Export PDF</button>
-<button class="primary" onclick="load()">Refresh Data</button>
+<button class="primary" onclick="load(true);loadLocal()">Refresh Data</button>
 </div>
 </header>
 
@@ -295,7 +295,8 @@ section[id] {
 <a href="#overview">MedGuard Engineering Overview</a>
 <a href="#pipeline">CI/CD Pipeline</a>
 <a href="#analytics">Workflow Analytics</a>
-<a href="#changes">Source Code Changes</a>
+<a href="#live-changes">Live Development</a>
+<a href="#changes">Historical Changes</a>
 <a href="#comparison">Before vs After</a>
 <a href="#workflows">GitHub Actions</a>
 <a href="#testing">Automated Testing</a>
@@ -378,6 +379,76 @@ target="_blank" rel="noopener">View original workflow evidence</a>
 <h3>Workflow Execution Duration</h3>
 <div class="chart"><canvas id="trend"></canvas></div>
 </div>
+</section>
+
+
+<section class="panel" id="live-changes">
+
+<h2>Live Development Activity</h2>
+
+<p class="muted">
+Saved source changes inside SAS Viya Workbench.
+Local status updates automatically every five seconds.
+</p>
+
+<div class="grid">
+    <div class="card">
+        <div class="label">CURRENT BRANCH</div>
+        <div id="local-branch"
+             style="font-weight:650;margin-top:12px">—</div>
+    </div>
+
+    <div class="card">
+        <div class="label">CHANGED SOURCE FILES</div>
+        <div class="value" id="local-count">—</div>
+    </div>
+
+    <div class="card">
+        <div class="label">UNPUSHED COMMITS</div>
+        <div class="value" id="local-ahead">—</div>
+    </div>
+
+    <div class="card">
+        <div class="label">LOCAL COMMIT</div>
+        <div class="value" id="local-commit"
+             style="font-size:22px">—</div>
+    </div>
+</div>
+
+<div id="local-status" class="notice">
+Checking Git working tree...
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Source file</th>
+<th>Git status</th>
+</tr>
+</thead>
+<tbody id="local-files"></tbody>
+</table>
+
+<h2 style="margin-top:28px">
+Latest Pushed Commit
+</h2>
+
+<div id="remote-status" class="notice">
+Waiting for GitHub synchronization...
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Changed file</th>
+<th>Status</th>
+<th>Additions</th>
+<th>Deletions</th>
+</tr>
+</thead>
+<tbody id="remote-files"></tbody>
+</table>
+
 </section>
 
 <section class="panel" id="changes">
@@ -585,11 +656,101 @@ $("health").className="value red";
 }
 }
 
-async function load(){
+
+
+async function loadLocal() {
+    try {
+        const r = await fetch(
+            "./devops/local",
+            {cache:"no-store"}
+        );
+
+        if (!r.ok) throw Error("HTTP " + r.status);
+
+        const d = await r.json();
+
+        if (!d.available) {
+            $("local-status").textContent = d.reason;
+            return;
+        }
+
+        $("local-branch").textContent = d.branch;
+        $("local-count").textContent = d.changed_count;
+        $("local-ahead").textContent = d.ahead ?? "—";
+        $("local-commit").textContent =
+            d.commit.slice(0,7);
+
+        const status = d.changed_count > 0
+            ? "Uncommitted source changes detected"
+            : "No pending source changes";
+
+        $("local-status").textContent =
+            status + " | " +
+            new Date(d.checked_at).toLocaleTimeString() +
+            " | Last commit: " + d.message;
+
+        $("local-files").innerHTML =
+            d.changes.map(f => `
+                <tr>
+                    <td><code>${esc(f.file)}</code></td>
+                    <td>
+                        <span class="status in_progress">
+                        ${esc(f.status)}
+                        </span>
+                    </td>
+                </tr>
+            `).join("") ||
+            '<tr><td colspan="2">Working tree clean</td></tr>';
+
+    } catch(e) {
+        $("local-status").textContent =
+            "Local tracking unavailable: " + e.message;
+    }
+}
+
+function renderLatestCommit(d) {
+    const c = d.latest_commit?.data;
+
+    if (!c) {
+        $("remote-status").textContent =
+            "Remote commit information unavailable.";
+        return;
+    }
+
+    const workflow = (runs || []).find(
+        r => r.head_sha === c.sha &&
+             r.event === "push"
+    );
+
+    const result = workflow
+        ? (workflow.conclusion || workflow.status)
+        : "No matching push workflow returned";
+
+    $("remote-status").textContent =
+        d.branch + " | " +
+        c.sha.slice(0,7) + " | " +
+        c.commit.message.split("\\n")[0] +
+        " | CI/CD: " + result +
+        " | Source: " + d.latest_commit.source;
+
+    $("remote-files").innerHTML =
+        (c.files || []).map(f => `
+            <tr>
+                <td><code>${esc(f.filename)}</code></td>
+                <td>${esc(f.status)}</td>
+                <td class="green">+${Number(f.additions)}</td>
+                <td class="red">−${Number(f.deletions)}</td>
+            </tr>
+        `).join("") ||
+        '<tr><td colspan="4">No files returned</td></tr>';
+}
+
+
+async function load(refresh=false){
 $("sync").textContent="Synchronizing repository information...";
 health();
 try{
-const response=await fetch("./devops/data",{cache:"no-store"});
+const response=await fetch("./devops/data?refresh="+refresh,{cache:"no-store"});
 if(!response.ok)throw Error("HTTP "+response.status);
 const d=await response.json();
 const states=["workflows","commits","branches","pull_requests","releases","release_jobs"]
@@ -597,6 +758,7 @@ const states=["workflows","commits","branches","pull_requests","releases","relea
 $("sync").textContent="Requested: "+new Date(d.generated_at).toLocaleString()+" | "+states.join(" · ");
 const w=d.workflows.data;
 runs=w?.workflow_runs??null;
+renderLatestCommit(d);
 $("total").textContent=w?.total_count??"Unavailable";
 const done=(runs||[]).filter(r=>r.status==="completed");
 $("success").textContent=done.length?(100*done.filter(r=>r.conclusion==="success").length/done.length).toFixed(1)+"%":"—";
@@ -632,6 +794,9 @@ $("sync").textContent="GitHub synchronization unavailable. Historical evidence r
 }
 }
 load();
+loadLocal();
+setInterval(loadLocal,5000);
+setInterval(load,60000);
 setInterval(health,30000);
 </script>
 </body>
