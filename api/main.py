@@ -1063,3 +1063,8 @@ async def extract_clinical_ner(req: ClinicalNERRequest):
     )
 
 
+
+
+# DevOps and CI/CD Dashboard
+from api.devops import router as devops_router
+app.include_router(devops_router)
