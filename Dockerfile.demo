@@ -27,6 +27,13 @@ COPY web/ web/
 
 RUN pip install --no-cache-dir -e .
 
+COPY scripts/generate_demo.py scripts/generate_demo.py
+
+RUN python scripts/generate_demo.py
+
+ARG MEDGUARD_RELEASE=development
+ENV MEDGUARD_RELEASE=${MEDGUARD_RELEASE}
+
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \

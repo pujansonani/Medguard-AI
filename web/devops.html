@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedGuard AI | DevOps Intelligence</title>
+<script src="./static/js/chart.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+--navy:#10213d;
+--green:#059669;
+--muted:#64748b;
+--border:#e2e8f0;
+--bg:#f5f7fa;
+}
+body{
+margin:0;background:var(--bg);color:var(--navy);
+font-family:Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+font-size:14px;
+}
+header{
+background:#fff;border-bottom:1px solid var(--border);
+padding:20px 32px;display:flex;align-items:center;
+justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.7px}
+.brand span{color:var(--green)}
+.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr)}
+aside{
+background:#fff;border-right:1px solid var(--border);
+padding:25px 15px;position:sticky;top:0;height:100vh;
+}
+aside a{
+display:block;text-decoration:none;color:#475569;
+padding:12px 15px;margin:5px 0;border-radius:8px;
+}
+aside a:hover{background:#ecfdf5;color:#047857}
+main{padding:28px;max-width:1600px;width:100%;margin:auto}
+h1{font-size:30px;letter-spacing:-1px;margin:0 0 10px}
+h2{font-size:19px;margin:0 0 18px}
+h3{font-size:15px;margin:0 0 12px}
+p{line-height:1.65}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card,.panel{
+background:#fff;border:1px solid var(--border);
+border-radius:13px;padding:20px;
+box-shadow:0 2px 5px #0f172a06;
+}
+.panel{margin-top:22px;overflow:auto}
+.label{color:var(--muted);font-size:12px;font-weight:650}
+.value{font-size:32px;font-weight:800;margin:12px 0 6px;letter-spacing:-1px}
+.green{color:#059669}
+.red{color:#dc2626}
+.amber{color:#b45309}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button,.button{
+border:1px solid var(--border);background:white;color:var(--navy);
+border-radius:8px;padding:10px 15px;cursor:pointer;
+font-weight:650;text-decoration:none;
+}
+.primary{background:var(--navy);color:white;border:0}
+.pipeline{display:flex;gap:10px;align-items:center;overflow:auto;padding:10px 0}
+.stage{
+min-width:140px;border:1px solid #a7f3d0;
+background:#f0fdf4;border-radius:10px;padding:15px;
+}
+.stage.local{background:#f8fafc;border-color:var(--border)}
+.stage b{display:block;margin-top:8px}
+.arrow{color:#94a3b8;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #edf2f7}
+th{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+a{color:#2563eb}
+.status{
+display:inline-block;border-radius:6px;padding:5px 9px;
+font-size:11px;font-weight:700;background:#f1f5f9;color:#475569;
+}
+.status.success{background:#dcfce7;color:#15803d}
+.status.failure{background:#fee2e2;color:#b91c1c}
+.status.in_progress,.status.queued{background:#fef3c7;color:#92400e}
+.charts{display:grid;grid-template-columns:1fr 2fr;gap:18px;margin-top:20px}
+.chart{position:relative;height:260px}
+.bar{height:9px;background:#f1f5f9;border-radius:5px;display:flex;overflow:hidden}
+.add{background:#10b981}.del{background:#ef4444}
+.change{margin:18px 0}
+.changehead{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.timeline{border-left:2px solid #dbe5ee;padding-left:22px;margin-left:10px}
+.event{position:relative;padding-bottom:24px}
+.event:before{
+content:'';position:absolute;left:-29px;top:2px;
+width:12px;height:12px;border-radius:50%;background:#059669;
+border:3px solid white;
+}
+.notice{background:#f8fafc;border:1px solid var(--border);padding:14px;border-radius:9px;margin:16px 0}
+input,select{padding:9px;border:1px solid var(--border);border-radius:7px;background:white}
+code{background:#f1f5f9;padding:3px 6px;border-radius:4px}
+@media(max-width:1050px){
+.layout{grid-template-columns:1fr}
+aside{display:none}
+.grid{grid-template-columns:repeat(2,1fr)}
+.charts{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+main{padding:14px}.grid{grid-template-columns:1fr}
+header{padding:15px}
+}
+@media print{
+aside,button,.button,input,select{display:none!important}
+.layout{display:block}
+.panel,.card{break-inside:avoid}
+body{background:white}
+}
+</style>
+
+<style id="unslop-devops">
+:root {
+    --navy:#142c35;
+    --green:#15803d;
+    --muted:#52616d;
+    --border:#dce3e7;
+    --bg:#f4f6f8;
+}
+
+body {
+    font-family:-apple-system,BlinkMacSystemFont,
+        "Segoe UI",Arial,sans-serif;
+    font-variant-numeric:tabular-nums;
+    line-height:1.5;
+}
+
+header {
+    padding:18px 28px;
+}
+
+.brand {
+    font-size:19px;
+    font-weight:650;
+    letter-spacing:-.4px;
+}
+
+.brand span {
+    color:#0f766e;
+}
+
+.layout {
+    grid-template-columns:220px minmax(0,1fr);
+}
+
+aside a {
+    border-radius:4px;
+    font-size:13px;
+    padding:10px 12px;
+    margin:2px 0;
+}
+
+aside a:hover {
+    background:#e7f2f0;
+    color:#0f766e;
+}
+
+main {
+    padding:28px;
+}
+
+h1 {
+    font-size:28px;
+    font-weight:650;
+    letter-spacing:-.8px;
+}
+
+h2 {
+    font-size:18px;
+    font-weight:650;
+}
+
+h3 {
+    font-weight:600;
+}
+
+.card,.panel {
+    border-radius:6px;
+    box-shadow:none;
+    padding:20px;
+}
+
+.value {
+    font-weight:650;
+    letter-spacing:-.7px;
+}
+
+.label {
+    font-size:11px;
+    font-weight:550;
+    letter-spacing:.1px;
+}
+
+button,.button,input,select {
+    border-radius:5px;
+}
+
+.primary {
+    background:#0f766e;
+}
+
+.status {
+    border-radius:4px;
+    font-weight:600;
+}
+
+.stage {
+    border-radius:5px;
+    background:#fff;
+    border-color:#dce3e7;
+    border-top:3px solid #15803d;
+}
+
+.stage.local {
+    border-top:3px solid #94a3b8;
+}
+
+.notice {
+    background:#f8fafb;
+    border-radius:5px;
+}
+
+th {
+    font-weight:600;
+    letter-spacing:.2px;
+}
+
+td {
+    font-size:13px;
+}
+
+a {
+    color:#0f766e;
+}
+
+button:focus-visible,a:focus-visible,
+input:focus-visible,select:focus-visible {
+    outline:2px solid #0f766e;
+    outline-offset:3px;
+}
+
+section[id] {
+    scroll-margin-top:20px;
+}
+
+@media(max-width:1050px) {
+    .layout {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:600px) {
+    main {
+        padding:14px;
+    }
+
+    header {
+        padding:14px;
+    }
+}
+
+@media print {
+    body {
+        background:white;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+<header>
+<div>
+<div class="brand">MEDGUARD<span>.AI</span> / DevOps</div>
+<div class="sub">Software delivery and runtime monitoring</div>
+</div>
+<div class="row">
+<a class="button" href="./">Clinical Dashboard</a>
+<button onclick="window.print()">Export PDF</button>
+<button class="primary" onclick="load(true);loadLocal()">Refresh Data</button>
+</div>
+</header>
+
+<div class="layout">
+<aside>
+<div class="label" style="padding:10px">ENGINEERING WORKSPACE</div>
+<a href="#overview">MedGuard Engineering Overview</a>
+<a href="#pipeline">CI/CD Pipeline</a>
+<a href="#analytics">Workflow Analytics</a>
+<a href="#live-changes">Live Development</a>
+<a href="#changes">Historical Changes</a>
+<a href="#comparison">Before vs After</a>
+<a href="#workflows">GitHub Actions</a>
+<a href="#testing">Automated Testing</a>
+<a href="#version">Version Control</a>
+<a href="#releases">Release Management</a>
+<a href="#deployment">Docker Deployment</a>
+<a href="#timeline">Engineering Timeline</a>
+</aside>
+
+<main>
+<section id="overview">
+<div class="row">
+<span class="status success">CI/CD IMPLEMENTED</span>
+<span class="muted">GitHub Actions · Docker · Git</span>
+</div>
+
+<h1 style="margin-top:16px">Engineering Overview</h1>
+<p class="muted">
+Track software changes, automated testing, version control,
+container delivery and application health.
+</p>
+<div id="sync" class="notice">Connecting to GitHub...</div>
+
+<div class="grid">
+<div class="card">
+<div class="label">CI/CD RELEASE BASELINE</div>
+<div class="value green">v0.1.1</div>
+<div class="sub">Verified historical release</div>
+</div>
+<div class="card">
+<div class="label">RELEASE PIPELINE JOBS</div>
+<div class="value green">2 / 2</div>
+<div class="sub">Successful historical jobs</div>
+</div>
+<div class="card">
+<div class="label">IMPLEMENTATION FILES CHANGED</div>
+<div class="value">5</div>
+<div class="sub">Initial CI/CD implementation</div>
+</div>
+<div class="card">
+<div class="label">IMPLEMENTATION CODE CHANGES</div>
+<div class="value"><span class="green">+241</span> <span class="red">−35</span></div>
+<div class="sub">Additions / deletions</div>
+</div>
+<div class="card">
+<div class="label">TOTAL WORKFLOW RUNS</div>
+<div class="value" id="total">—</div>
+</div>
+<div class="card">
+<div class="label">RECENT SUCCESS RATE</div>
+<div class="value green" id="success">—</div>
+<div class="sub">Fetched completed runs</div>
+</div>
+<div class="card">
+<div class="label">BRANCHES RETURNED</div>
+<div class="value" id="branches">—</div>
+</div>
+<div class="card">
+<div class="label">AVERAGE WORKFLOW DURATION</div>
+<div class="value" id="duration">—</div>
+<div class="sub">Fetched completed runs</div>
+</div>
+</div>
+</section>
+
+<section class="panel" id="pipeline">
+<h2>CI/CD Pipeline</h2>
+<p class="muted">Verified execution of the v0.1.1 release workflow.</p>
+<div class="pipeline" id="stages"></div>
+<a href="https://github.com/pujansonani/Medguard-AI/actions/runs/47110991666"
+target="_blank" rel="noopener">View original workflow evidence</a>
+</section>
+
+<section id="analytics" class="charts">
+<div class="card">
+<h3>Recent Workflow Outcomes</h3>
+<div class="chart"><canvas id="donut"></canvas></div>
+</div>
+<div class="card">
+<h3>Workflow Execution Duration</h3>
+<div class="chart"><canvas id="trend"></canvas></div>
+</div>
+</section>
+
+
+<section class="panel" id="live-changes">
+
+<h2>Live Development Activity</h2>
+
+<p class="muted">
+Saved source changes inside SAS Viya Workbench.
+Local status updates automatically every five seconds.
+</p>
+
+<div class="grid">
+    <div class="card">
+        <div class="label">CURRENT BRANCH</div>
+        <div id="local-branch"
+             style="font-weight:650;margin-top:12px">—</div>
+    </div>
+
+    <div class="card">
+        <div class="label">CHANGED SOURCE FILES</div>
+        <div class="value" id="local-count">—</div>
+    </div>
+
+    <div class="card">
+        <div class="label">UNPUSHED COMMITS</div>
+        <div class="value" id="local-ahead">—</div>
+    </div>
+
+    <div class="card">
+        <div class="label">LOCAL COMMIT</div>
+        <div class="value" id="local-commit"
+             style="font-size:22px">—</div>
+    </div>
+</div>
+
+<div id="local-status" class="notice">
+Checking Git working tree...
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Source file</th>
+<th>Git status</th>
+</tr>
+</thead>
+<tbody id="local-files"></tbody>
+</table>
+
+<h2 style="margin-top:28px">
+Latest Pushed Commit
+</h2>
+
+<div id="remote-status" class="notice">
+Waiting for GitHub synchronization...
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Changed file</th>
+<th>Status</th>
+<th>Additions</th>
+<th>Deletions</th>
+</tr>
+</thead>
+<tbody id="remote-files"></tbody>
+</table>
+
+</section>
+
+<section class="panel" id="changes">
+<h2>Source Code Change Analysis</h2>
+<p class="muted">Historical comparison: 7872917 → 54e63b3</p>
+<div id="filechanges"></div>
+<a href="https://github.com/pujansonani/Medguard-AI/compare/7872917...54e63b3"
+target="_blank" rel="noopener">Open complete source code diff</a>
+</section>
+
+<section class="panel" id="comparison">
+<h2>Before vs After CI/CD Implementation</h2>
+<table>
+<thead><tr><th>Component</th><th>Before</th><th>After</th></tr></thead>
+<tbody id="compare"></tbody>
+</table>
+</section>
+
+<section class="panel" id="workflows">
+<h2>GitHub Actions Execution History</h2>
+<div class="row" style="margin-bottom:15px">
+<select id="filter" onchange="renderRuns()">
+<option value="all">All outcomes</option>
+<option value="success">Successful</option>
+<option value="failure">Failed</option>
+<option value="in_progress">Running</option>
+<option value="queued">Queued</option>
+</select>
+<a href="https://github.com/pujansonani/Medguard-AI/actions" target="_blank" rel="noopener">
+Open GitHub Actions</a>
+</div>
+<table>
+<thead><tr><th>Workflow</th><th>Branch</th><th>Trigger</th><th>Status</th><th>Duration</th><th>Run</th></tr></thead>
+<tbody id="runs"></tbody>
+</table>
+</section>
+
+<section class="panel" id="testing">
+<h2>Automated Testing & Quality Gates</h2>
+<div id="jobs">Loading verified release jobs...</div>
+<div class="notice">
+Test coverage percentages and individual test counts require
+JUnit or coverage artifacts. They are not inferred from workflow success.
+</div>
+</section>
+
+<section class="panel" id="version">
+<h2>Git Version Control</h2>
+<div id="branchlist"></div>
+<h3 style="margin-top:22px">Recent Commits</h3>
+<table>
+<thead><tr><th>Commit</th><th>Message</th><th>Author</th><th>Date</th></tr></thead>
+<tbody id="commits"></tbody>
+</table>
+<h3 style="margin-top:22px">Pull Requests</h3>
+<table>
+<thead><tr><th>PR</th><th>Title</th><th>Branch</th><th>Status</th></tr></thead>
+<tbody id="prs"></tbody>
+</table>
+</section>
+
+<section class="panel" id="releases">
+<h2>Semantic Versioning & Releases</h2>
+<div class="notice"><strong>MAJOR.MINOR.PATCH</strong><br>
+Breaking changes · New features · Bug fixes</div>
+<div id="releaseinfo"></div>
+</section>
+
+<section class="panel" id="deployment">
+<h2>Docker Deployment & Runtime Health</h2>
+<div class="grid">
+<div class="card"><div class="label">FASTAPI HEALTH</div><div class="value" id="health">—</div></div>
+<div class="card"><div class="label">DEPLOYED RELEASE</div><div class="value" id="versionvalue">—</div></div>
+<div class="card"><div class="label">ARTIFACT INIT FLAG</div><div class="value" id="modelstatus">—</div></div>
+<div class="card"><div class="label">DEPLOYMENT TYPE</div><div class="value" style="font-size:22px">Local</div><div class="sub">Manual deployment</div></div>
+</div>
+<p>Published image:</p>
+<code>ghcr.io/pujansonani/medguard-ai-demo:v0.1.1</code>
+<p class="muted">The runtime initialization flag does not independently verify trained model availability. Versioned releases are published automatically. Deployment requires a configured release agent.</p>
+</section>
+
+<section class="panel" id="timeline">
+<h2>Engineering Change Timeline</h2>
+<div class="timeline">
+<div class="event"><b>Initial MedGuard AI</b><p class="muted">Clinical prediction research platform.</p></div>
+<div class="event"><b>CI/CD feature branch</b><p class="muted">Commit 38e7ab3 — automation, Docker and version control.</p></div>
+<div class="event"><b>Pull Request #1 merged</b><p class="muted">Commit 54e63b3 — CI/CD integrated into main.</p></div>
+<div class="event"><b>Release v0.1.1</b><p class="muted">Versioned Docker image successfully published.</p></div>
+<div class="event"><b>Application improvements</b><p class="muted">PR #2 — backend, frontend and Parquet dependency changes. See live PR status above.</p></div>
+</div>
+</section>
+
+<p class="muted" style="text-align:center;margin-top:30px">
+MEDGUARD AI · Engineering Intelligence · VIT Pune
+</p>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const repo="https://github.com/pujansonani/Medguard-AI";
+let runs=null, charts=[];
+
+function badge(s){
+const known=["success","failure","in_progress","queued"];
+return `<span class="status ${known.includes(s)?s:""}">${esc(s)}</span>`;
+}
+
+function minutes(r){
+if(r.status!=="completed"||!r.run_started_at||!r.updated_at)return null;
+const n=(new Date(r.updated_at)-new Date(r.run_started_at))/60000;
+return Number.isFinite(n)&&n>=0?n:null;
+}
+
+const files=[
+[".github/workflows/ci.yml",141,35,"Expanded automated workflow"],
+["Dockerfile.demo",35,0,"Reproducible demo image"],
+["Dockerfile.demo.dockerignore",25,0,"Restricted build context"],
+["CHANGELOG.md",21,0,"Release documentation"],
+[".gitignore",19,0,"Local artifact exclusions"]
+];
+
+$("filechanges").innerHTML=files.map(([f,a,d,desc])=>`
+<div class="change">
+<div class="changehead"><strong>${esc(f)}</strong>
+<span><b class="green">+${a}</b> <b class="red">−${d}</b></span></div>
+<div class="bar"><div class="add" style="width:${a/176*100}%"></div>
+<div class="del" style="width:${d/176*100}%"></div></div>
+<div class="sub">${esc(desc)}</div></div>`).join("");
+
+const comparisons=[
+["Testing","Basic CI","Expanded automated testing"],
+["Code quality","Limited checks","Ruff and compilation"],
+["Data leakage","Existing test suite","Dedicated CI stage"],
+["Docker","Existing configuration","Automated demo build"],
+["API verification","Manual checks","Integration and health checks"],
+["Versioning","No release tags","Semantic version v0.1.1"],
+["Main branch","Unprotected","Protection configured"],
+["Development","Main branch","Feature branches and PRs"],
+["Image delivery","Manual","GitHub Container Registry"],
+["Reports","Limited visibility","JUnit and coverage artifacts"]
+];
+$("compare").innerHTML=comparisons.map(r=>`<tr>${r.map((c,i)=>`<td class="${i===2?"green":""}">${esc(c)}</td>`).join("")}</tr>`).join("");
+
+const stages=["Git Commit","Pull Request","Quality Checks","Unit Testing","Leakage Tests","Docker Build","Integration Tests","GHCR Publication"];
+$("stages").innerHTML=stages.map(s=>`<div class="stage">
+<span class="green">✓ Verified</span><b>${s}</b></div><span class="arrow">→</span>`).join("")
++`<div class="stage local"><span class="muted">Manual</span><b>Local Deployment</b></div>`;
+
+function renderRuns(){
+const filter=$("filter").value;
+if(runs===null){
+$("runs").innerHTML='<tr><td colspan="6">Workflow data unavailable.</td></tr>';
+return;
+}
+const visible=runs.filter(r=>filter==="all"||(r.conclusion||r.status)===filter);
+$("runs").innerHTML=visible.map(r=>`<tr>
+<td>${esc(r.name)}</td><td>${esc(r.head_branch)}</td>
+<td>${esc(r.event)}</td><td>${badge(r.conclusion||r.status)}</td>
+<td>${minutes(r)===null?"—":minutes(r).toFixed(1)+" min"}</td>
+<td><a href="${repo}/actions/runs/${Number(r.id)}" target="_blank" rel="noopener">#${Number(r.id)}</a></td>
+</tr>`).join("")||'<tr><td colspan="6">No matching runs.</td></tr>';
+}
+
+function renderCharts(){
+charts.forEach(c=>c.destroy());charts=[];
+if(!window.Chart||!runs||!runs.length)return;
+const completed=runs.filter(r=>r.status==="completed");
+const good=completed.filter(r=>r.conclusion==="success").length;
+const fail=completed.filter(r=>r.conclusion==="failure").length;
+charts.push(new Chart($("donut"),{
+type:"doughnut",
+data:{labels:["Success","Failure","Other completed","Pending"],datasets:[{
+data:[good,fail,completed.length-good-fail,runs.length-completed.length],
+backgroundColor:["#059669","#ef4444","#94a3b8","#f59e0b"]
+}]},
+options:{responsive:true,maintainAspectRatio:false,cutout:"70%",plugins:{legend:{position:"bottom"}}}
+}));
+const recent=runs.filter(r=>minutes(r)!==null).slice(0,15).reverse();
+charts.push(new Chart($("trend"),{
+type:"line",
+data:{labels:recent.map(r=>new Date(r.created_at).toLocaleDateString()),datasets:[{
+label:"Approx. duration (min)",data:recent.map(minutes),
+borderColor:"#0891b2",backgroundColor:"#0891b222",fill:true,tension:.3
+}]},
+options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}
+}));
+}
+
+async function health(){
+try{
+const r=await fetch("./health");
+if(!r.ok)throw Error();
+const h=await r.json();
+$("health").textContent=h.status||"Unknown";
+$("health").className="value "+(h.status==="healthy"?"green":"amber");
+$("versionvalue").textContent=h.release??h.version??"—";
+$("modelstatus").textContent=h.models_loaded===true?"True":h.models_loaded===false?"False":"—";
+}catch{
+$("health").textContent="Unavailable";
+$("health").className="value red";
+}
+}
+
+
+
+async function loadLocal() {
+    try {
+        const r = await fetch(
+            "./devops/local",
+            {cache:"no-store"}
+        );
+
+        if (!r.ok) throw Error("HTTP " + r.status);
+
+        const d = await r.json();
+
+        if (!d.available) {
+            $("local-status").textContent = d.reason;
+            return;
+        }
+
+        $("local-branch").textContent = d.branch;
+        $("local-count").textContent = d.changed_count;
+        $("local-ahead").textContent = d.ahead ?? "—";
+        $("local-commit").textContent =
+            d.commit.slice(0,7);
+
+        const status = d.changed_count > 0
+            ? "Uncommitted source changes detected"
+            : "No pending source changes";
+
+        $("local-status").textContent =
+            status + " | " +
+            new Date(d.checked_at).toLocaleTimeString() +
+            " | Last commit: " + d.message;
+
+        $("local-files").innerHTML =
+            d.changes.map(f => `
+                <tr>
+                    <td><code>${esc(f.file)}</code></td>
+                    <td>
+                        <span class="status in_progress">
+                        ${esc(f.status)}
+                        </span>
+                    </td>
+                </tr>
+            `).join("") ||
+            '<tr><td colspan="2">Working tree clean</td></tr>';
+
+    } catch(e) {
+        $("local-status").textContent =
+            "Local tracking unavailable: " + e.message;
+    }
+}
+
+function renderLatestCommit(d) {
+    const c = d.latest_commit?.data;
+
+    if (!c) {
+        $("remote-status").textContent =
+            "Remote commit information unavailable.";
+        return;
+    }
+
+    const workflow = (runs || []).find(
+        r => r.head_sha === c.sha &&
+             r.event === "push"
+    );
+
+    const result = workflow
+        ? (workflow.conclusion || workflow.status)
+        : "No matching push workflow returned";
+
+    $("remote-status").textContent =
+        d.branch + " | " +
+        c.sha.slice(0,7) + " | " +
+        c.commit.message.split("\\n")[0] +
+        " | CI/CD: " + result +
+        " | Source: " + d.latest_commit.source;
+
+    $("remote-files").innerHTML =
+        (c.files || []).map(f => `
+            <tr>
+                <td><code>${esc(f.filename)}</code></td>
+                <td>${esc(f.status)}</td>
+                <td class="green">+${Number(f.additions)}</td>
+                <td class="red">−${Number(f.deletions)}</td>
+            </tr>
+        `).join("") ||
+        '<tr><td colspan="4">No files returned</td></tr>';
+}
+
+
+async function load(refresh=false){
+$("sync").textContent="Synchronizing repository information...";
+health();
+try{
+const response=await fetch("./devops/data?refresh="+refresh,{cache:"no-store"});
+if(!response.ok)throw Error("HTTP "+response.status);
+const d=await response.json();
+const states=["workflows","commits","branches","pull_requests","releases","release_jobs"]
+.map(k=>`${k}: ${d[k]?.source||"unavailable"}`);
+$("sync").textContent="Requested: "+new Date(d.generated_at).toLocaleString()+" | "+states.join(" · ");
+const w=d.workflows.data;
+runs=w?.workflow_runs??null;
+renderLatestCommit(d);
+$("total").textContent=w?.total_count??"Unavailable";
+const done=(runs||[]).filter(r=>r.status==="completed");
+$("success").textContent=done.length?(100*done.filter(r=>r.conclusion==="success").length/done.length).toFixed(1)+"%":"—";
+const durations=done.map(minutes).filter(v=>v!==null);
+$("duration").textContent=durations.length?(durations.reduce((a,b)=>a+b,0)/durations.length).toFixed(1)+"m":"—";
+const branches=Array.isArray(d.branches.data)?d.branches.data:null;
+$("branches").textContent=branches?.length??"—";
+$("branchlist").innerHTML=branches?branches.map(b=>`<span class="status" style="margin:4px">${esc(b.name)}${b.protected?" · Protected":""}</span>`).join(""):"Branch data unavailable.";
+
+const commits=d.commits.data;
+$("commits").innerHTML=Array.isArray(commits)?commits.map(c=>`<tr>
+<td><a href="${repo}/commit/${encodeURIComponent(c.sha)}" target="_blank" rel="noopener">${esc(c.sha.slice(0,7))}</a></td>
+<td>${esc(c.commit.message.split("\n")[0])}</td>
+<td>${esc(c.commit.author?.name)}</td>
+<td>${esc(c.commit.author?.date?.slice(0,10))}</td></tr>`).join(""):'<tr><td colspan="4">Unavailable</td></tr>';
+
+const prs=d.pull_requests.data;
+$("prs").innerHTML=Array.isArray(prs)?prs.map(p=>`<tr>
+<td><a href="${repo}/pull/${Number(p.number)}" target="_blank" rel="noopener">#${Number(p.number)}</a></td>
+<td>${esc(p.title)}</td><td>${esc(p.head?.ref)}</td>
+<td>${badge(p.merged_at?"merged":p.state)}</td></tr>`).join(""):'<tr><td colspan="4">Unavailable</td></tr>';
+
+const releases=d.releases.data;
+$("releaseinfo").innerHTML=Array.isArray(releases)?releases.map(r=>`<p><strong>${esc(r.tag_name)}</strong> — ${esc(r.name)} · ${esc(r.published_at?.slice(0,10))} <a href="${repo}/releases/tag/${encodeURIComponent(r.tag_name)}" target="_blank" rel="noopener">View release</a></p>`).join(""):"Release data unavailable. Historical baseline: v0.1.1.";
+
+const jobs=d.release_jobs.data?.jobs;
+$("jobs").innerHTML=Array.isArray(jobs)?jobs.map(j=>`<h3>${esc(j.name)} ${badge(j.conclusion||j.status)}</h3>
+<table>${(j.steps||[]).map(s=>`<tr><td>${esc(s.name)}</td><td>${badge(s.conclusion||s.status)}</td></tr>`).join("")}</table><br>`).join(""):"Live job details unavailable. Both historical v0.1.1 release jobs succeeded.";
+
+renderRuns();renderCharts();
+}catch(e){
+$("sync").textContent="GitHub synchronization unavailable. Historical evidence remains visible.";
+}
+}
+load();
+loadLocal();
+setInterval(loadLocal,5000);
+setInterval(load,60000);
+setInterval(health,30000);
+</script>
+</body>
+</html>

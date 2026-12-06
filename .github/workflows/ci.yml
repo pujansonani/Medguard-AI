@@ -36,6 +36,7 @@ jobs:
             src
             tests
             web
+            scripts
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -85,6 +86,9 @@ jobs:
   build:
     name: Docker Build and Integration Tests
     needs: test
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+      revision: ${{ steps.publish.outputs.revision }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -103,10 +107,23 @@ jobs:
             configs
             src
             web
+            scripts
+
+      - name: Verify Release Source
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          STATUS=$(gh api "repos/$GITHUB_REPOSITORY/compare/$SHA...main" --jq '.status')
+          [[ "$STATUS" == "ahead" || "$STATUS" == "identical" ]]
 
       - name: Build Docker Image
         run: |
-          docker build -f Dockerfile.demo -t medguard-ai:ci .
+          docker build -f Dockerfile.demo \
+            --build-arg MEDGUARD_RELEASE="$GITHUB_REF_NAME" \
+            --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+            -t medguard-ai:ci .
 
       - name: Start Container
         run: |
@@ -128,11 +145,10 @@ jobs:
 
       - name: Integration Testing
         run: |
-          curl -fsS http://localhost:8000/
-          curl -fsS http://localhost:8000/model-info
-          curl -fsS http://localhost:8000/openapi.json
+          python3 scripts/smoke_demo.py http://localhost:8000
 
       - name: Publish Versioned Docker Image
+        id: publish
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -142,9 +158,56 @@ jobs:
             -u "$GITHUB_ACTOR" --password-stdin
           docker tag medguard-ai:ci "$IMAGE:$GITHUB_REF_NAME"
           docker tag medguard-ai:ci "$IMAGE:sha-$GITHUB_SHA"
-          docker push "$IMAGE:$GITHUB_REF_NAME"
+          docker push "$IMAGE:$GITHUB_REF_NAME" | tee /tmp/image-push.log
+          DIGEST=$(awk '/digest: sha256:/ {print $3}' /tmp/image-push.log | tail -1)
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           docker push "$IMAGE:sha-$GITHUB_SHA"
+
+      - name: Failure Diagnostics
+        if: failure()
+        run: docker logs medguard-test || true
 
       - name: Cleanup
         if: always()
         run: docker rm -f medguard-test || true
+
+
+  release:
+    name: Publish Deployment Release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Create Verified Release Manifest
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+          REVISION: ${{ needs.build.outputs.revision }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}-demo"
+
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
+
+          jq -n \
+            --arg version "$GITHUB_REF_NAME" \
+            --arg revision "$REVISION" \
+            --arg image "$IMAGE@$DIGEST" \
+            '{version:$version,revision:$revision,image:$image}' \
+            > deployment.json
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --latest \
+            --title "MedGuard AI $GITHUB_REF_NAME" \
+            --generate-notes \
+            deployment.json

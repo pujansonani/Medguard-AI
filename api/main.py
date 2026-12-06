@@ -5,6 +5,7 @@ Provides RESTful inference, explainability, multi-horizon risk trajectories, and
 
 from contextlib import asynccontextmanager
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List
 import numpy as np
@@ -61,7 +62,10 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -133,6 +137,7 @@ async def health_check():
         "service": "medguard-ai",
         "models_loaded": model_service.is_loaded,
         "version": "0.1.0",
+        "release": os.getenv("MEDGUARD_RELEASE", "development"),
     }
 
 
@@ -1060,3 +1065,8 @@ async def extract_clinical_ner(req: ClinicalNERRequest):
     )
 
 
+
+
+# DevOps and CI/CD Dashboard
+from api.devops import router as devops_router
+app.include_router(devops_router)
