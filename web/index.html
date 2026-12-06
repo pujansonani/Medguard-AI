@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#0f1f3d">
 
   <!-- Chart.js (bundled) -->
-  <script src="/static/js/chart.umd.min.js"></script>
+  <script src="./static/js/chart.umd.min.js"></script>
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="/static/css/mediguard.css">
+  <link rel="stylesheet" href="./static/css/mediguard.css">
 </head>
 <body>
 
@@ -20,7 +20,7 @@
 <nav class="nav">
   <div class="nav-inner">
     <!-- Brand -->
-    <a href="/" class="nav-brand" style="text-decoration:none">
+    <a href="./" class="nav-brand" style="text-decoration:none">
       <div class="nav-logo">M+</div>
       <div>
         <div class="nav-brand-name">MEDGUARD<span>.AI</span></div>
@@ -37,7 +37,7 @@
 
     <!-- Actions -->
     <div class="nav-actions">
-      <a href="/devops" class="nav-btn nav-btn-ghost"
+      <a href="./devops" class="nav-btn nav-btn-ghost"
          style="text-decoration:none">
          DevOps &amp; CI/CD
       </a>
@@ -794,7 +794,7 @@ Output: Calibrated P(mortality within 48h) ∈ [0, 1]
 <div class="toast" id="toast"></div>
 
 <!-- App JS -->
-<script src="/static/js/mediguard_app.js"></script>
+<script src="./static/js/mediguard_app.js"></script>
 <script>
   // P/F Ratio live update
   function updatePF() {

@@ -2,7 +2,7 @@
  * MEDGUARD AI — Unified Application Engine
  * Single DOMContentLoaded, single tab router, no conflicts, no lag.
  */
-const API_BASE = window.location.origin;
+const API_BASE = new URL(".", document.baseURI).href.replace(/\/$/, "");
 (function () {
   'use strict';
 

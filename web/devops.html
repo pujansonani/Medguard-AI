@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MedGuard AI | DevOps Intelligence</title>
-<script src="/static/js/chart.umd.min.js"></script>
+<script src="./static/js/chart.umd.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -124,7 +124,7 @@ body{background:white}
 <div class="sub">Engineering Intelligence & Delivery Monitoring</div>
 </div>
 <div class="row">
-<a class="button" href="/">Clinical Dashboard</a>
+<a class="button" href="./">Clinical Dashboard</a>
 <button onclick="window.print()">Export PDF</button>
 <button class="primary" onclick="load()">Refresh Data</button>
 </div>
@@ -413,7 +413,7 @@ options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}
 
 async function health(){
 try{
-const r=await fetch("/health");
+const r=await fetch("./health");
 if(!r.ok)throw Error();
 const h=await r.json();
 $("health").textContent=h.status||"Unknown";
@@ -430,7 +430,7 @@ async function load(){
 $("sync").textContent="Synchronizing repository information...";
 health();
 try{
-const response=await fetch("/devops/data",{cache:"no-store"});
+const response=await fetch("./devops/data",{cache:"no-store"});
 if(!response.ok)throw Error("HTTP "+response.status);
 const d=await response.json();
 const states=["workflows","commits","branches","pull_requests","releases","release_jobs"]
