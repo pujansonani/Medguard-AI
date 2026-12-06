@@ -13,6 +13,10 @@
   <link rel="stylesheet" href="./static/css/mediguard.css">
 </head>
 <body>
+<div style="padding:12px;background:#142c35;color:white;text-align:center">
+Synthetic research demonstration — illustrative risk scores.
+No observed clinical outcomes. Not for clinical decisions.
+</div>
 <div style="padding:12px;background:#0f172a;color:white;
 text-align:center;font-weight:bold">
 SAS VIYA WORKBENCH | SYNTHETIC RESEARCH DEMO |
@@ -99,7 +103,7 @@ SAS VIYA WORKBENCH | SYNTHETIC RESEARCH DEMO |
   <div class="alert-banner">
     <span>⚠️</span>
     <span>
-      <strong>RESEARCH USE ONLY:</strong> MEDGUARD AI is an academic ML system validated on MIMIC-IV for research. Not a certified diagnostic device — supplement, do not replace, clinical judgment.
+      <strong>RESEARCH USE ONLY:</strong> This release uses synthetic data and illustrative heuristic scores. Not a certified diagnostic device — supplement, do not replace, clinical judgment.
     </span>
     <span class="alert-badge">SYNTHETIC DEMONSTRATION</span>
   </div>
@@ -114,7 +118,7 @@ SAS VIYA WORKBENCH | SYNTHETIC RESEARCH DEMO |
     </div>
     <h1 class="calc-title">ICU Deterioration and Mortality Risk</h1>
     <p class="calc-desc">
-      Integrates 18 continuous physiological telemetry streams with unstructured clinical notes via a BioBERT + Temporal-GRU + XGBoost ensemble to predict ICU deterioration and 48-hour mortality risk in adult inpatients.
+      Demonstrates the research interface using synthetic physiological observations and simulated notes. Model checkpoints are not included in the public release.
     </p>
     <div class="badge-row">
       
@@ -789,7 +793,7 @@ Output: Calibrated P(mortality within 48h) ∈ [0, 1]
   <div class="footer-inner">
     <div>
       <div class="footer-brand">MEDGUARD.AI</div>
-      <div style="margin-top:4px">Academic research system · MIMIC-IV · Not for clinical diagnosis</div>
+      <div style="margin-top:4px">Synthetic research demonstration · Not for clinical use</div>
     </div>
     <div class="footer-links">
       <a href="#">Terms</a>

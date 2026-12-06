@@ -5,6 +5,7 @@ Provides RESTful inference, explainability, multi-horizon risk trajectories, and
 
 from contextlib import asynccontextmanager
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List
 import numpy as np
@@ -136,6 +137,7 @@ async def health_check():
         "service": "medguard-ai",
         "models_loaded": model_service.is_loaded,
         "version": "0.1.0",
+        "release": os.getenv("MEDGUARD_RELEASE", "development"),
     }
 
 

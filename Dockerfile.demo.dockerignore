@@ -12,6 +12,8 @@
 !configs/**
 !web/
 !web/**
+!scripts/
+!scripts/generate_demo.py
 **/.env
 **/.env.*
 **/__pycache__/**

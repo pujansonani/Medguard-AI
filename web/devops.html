@@ -450,13 +450,13 @@ Breaking changes · New features · Bug fixes</div>
 <h2>Docker Deployment & Runtime Health</h2>
 <div class="grid">
 <div class="card"><div class="label">FASTAPI HEALTH</div><div class="value" id="health">—</div></div>
-<div class="card"><div class="label">BACKEND VERSION</div><div class="value" id="versionvalue">—</div></div>
+<div class="card"><div class="label">DEPLOYED RELEASE</div><div class="value" id="versionvalue">—</div></div>
 <div class="card"><div class="label">ARTIFACT INIT FLAG</div><div class="value" id="modelstatus">—</div></div>
 <div class="card"><div class="label">DEPLOYMENT TYPE</div><div class="value" style="font-size:22px">Local</div><div class="sub">Manual deployment</div></div>
 </div>
 <p>Published image:</p>
 <code>ghcr.io/pujansonani/medguard-ai-demo:v0.1.1</code>
-<p class="muted">The runtime initialization flag does not independently verify trained model availability. Image publication is automated; local deployment is manual.</p>
+<p class="muted">The runtime initialization flag does not independently verify trained model availability. Versioned releases are published automatically. Deployment requires a configured release agent.</p>
 </section>
 
 <section class="panel" id="timeline">
@@ -577,7 +577,7 @@ if(!r.ok)throw Error();
 const h=await r.json();
 $("health").textContent=h.status||"Unknown";
 $("health").className="value "+(h.status==="healthy"?"green":"amber");
-$("versionvalue").textContent=h.version??"—";
+$("versionvalue").textContent=h.release??h.version??"—";
 $("modelstatus").textContent=h.models_loaded===true?"True":h.models_loaded===false?"False":"—";
 }catch{
 $("health").textContent="Unavailable";
