@@ -977,3 +977,305 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 4px;
 }
 @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+
+/* MEDGUARD UNSLOP START */
+
+:root {
+    --blue: #0f766e;
+    --blue-dark: #115e59;
+    --blue-mid: #0f766e;
+    --blue-light: #e7f2f0;
+    --navy: #142c35;
+    --gray-50: #f8fafb;
+    --gray-100: #f0f3f5;
+    --gray-200: #dce3e7;
+    --gray-400: #64748b;
+    --gray-500: #52616d;
+    --radius: 6px;
+    --radius-lg: 8px;
+    --shadow-sm: none;
+    --shadow: 0 2px 8px rgba(20,44,53,.05);
+    --shadow-lg: 0 8px 24px rgba(20,44,53,.10);
+}
+
+body {
+    background: #f4f6f8;
+    color: #142c35;
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+}
+
+.nav {
+    background: #142c35;
+    box-shadow: none;
+    border-bottom: 1px solid #314750;
+}
+
+.nav-logo {
+    background: #0f766e;
+    border-radius: 5px;
+    font-weight: 700;
+}
+
+.nav-brand-name {
+    font-weight: 700;
+    letter-spacing: -.3px;
+}
+
+.nav-brand-name span,
+.nav-brand-tag {
+    color: #a7d9d2;
+}
+
+.nav-brand-tag {
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.nav-btn {
+    border-radius: 5px;
+    font-weight: 500;
+}
+
+.subnav {
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.subnav-tab {
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.subnav-tab.active {
+    font-weight: 650;
+}
+
+.subnav-tab .tab-icon {
+    display: none;
+}
+
+.page-wrapper,
+.nav-inner,
+.subnav-inner {
+    max-width: 1440px;
+}
+
+.calc-title {
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 650;
+    letter-spacing: -.7px;
+}
+
+.calc-desc {
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.panel,
+.result-card,
+.preset-bar,
+.stat-card,
+.bed-card,
+.pt-table-wrap {
+    border-radius: 7px;
+    box-shadow: none;
+}
+
+.panel-header {
+    padding: 15px 18px;
+    background: #fff;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.panel-title {
+    font-weight: 650;
+}
+
+.panel-icon {
+    display: none;
+}
+
+.panel-body {
+    padding: 20px;
+}
+
+.badge,
+.alert-badge,
+.risk-pill,
+.result-tier,
+.ner-tag {
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.stat-card {
+    padding: 20px;
+    min-height: 96px;
+}
+
+.stat-num {
+    font-size: 30px;
+    font-weight: 650;
+    letter-spacing: -1px;
+}
+
+.stat-lbl {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.stat-icon {
+    font-size: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    flex-shrink: 0;
+}
+
+.stat-icon::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #0f766e;
+}
+
+.stat-icon.red::after {
+    background: #b91c1c;
+}
+
+.stat-icon.orange::after {
+    background: #b45309;
+}
+
+.stat-icon.green::after {
+    background: #15803d;
+}
+
+.bed-card:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.bed-card-header {
+    padding: 13px 15px;
+    background: #fff;
+}
+
+.bed-card-body {
+    padding: 15px;
+}
+
+.pt-name {
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.pt-meta {
+    font-size: 12px;
+}
+
+.pt-score-num {
+    font-size: 30px;
+    font-weight: 650;
+    letter-spacing: -.7px;
+}
+
+.pt-vitals-mini {
+    font-size: 12px;
+    gap: 8px;
+}
+
+.bed-card-footer {
+    padding: 10px 15px;
+}
+
+.pt-table thead th {
+    font-size: 11px;
+    letter-spacing: .1px;
+}
+
+.pt-table td {
+    font-size: 13px;
+}
+
+.result-score {
+    font-weight: 650;
+    font-size: 46px;
+}
+
+.result-label,
+.preset-label {
+    letter-spacing: .2px;
+}
+
+.load-btn,
+.nav-btn-primary {
+    background: #0f766e;
+}
+
+.load-btn:hover,
+.nav-btn-primary:hover {
+    background: #115e59;
+}
+
+input[type="number"],
+input[type="text"],
+textarea,
+select {
+    border-radius: 5px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 3px;
+}
+
+.alert-banner {
+    border-radius: 5px;
+    border-left-width: 3px;
+}
+
+@media (max-width: 768px) {
+    .page-wrapper {
+        padding: 0 14px;
+    }
+
+    .nav-search {
+        display: none;
+    }
+
+    .nav-inner {
+        gap: 8px;
+        padding: 0 12px;
+    }
+
+    .nav-actions {
+        gap: 4px;
+    }
+
+    .nav-btn {
+        padding: 0 7px;
+    }
+
+    .panel-body {
+        padding: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* MEDGUARD UNSLOP END */

@@ -13,6 +13,17 @@
   <link rel="stylesheet" href="./static/css/mediguard.css">
 </head>
 <body>
+<div style="padding:12px;background:#0f172a;color:white;
+text-align:center;font-weight:bold">
+SAS VIYA WORKBENCH | SYNTHETIC RESEARCH DEMO |
+18 ICU Patients | Not for Clinical Use
+</div>
+<style>
+#ev-evidence,#ev-formula,
+[data-panel="ev-evidence"],
+[data-panel="ev-formula"]{display:none!important}
+</style>
+
 
 <!-- ================================================================
      TOP NAVIGATION
@@ -24,7 +35,7 @@
       <div class="nav-logo">M+</div>
       <div>
         <div class="nav-brand-name">MEDGUARD<span>.AI</span></div>
-        <div class="nav-brand-tag">Clinical Decision Support</div>
+        <div class="nav-brand-tag">Clinical Research Workspace</div>
       </div>
     </a>
 
@@ -42,8 +53,8 @@
          DevOps &amp; CI/CD
       </a>
 
-      <button class="nav-btn nav-btn-ghost" onclick="window.print()">🖨 Print</button>
-      <button class="nav-btn nav-btn-primary" id="nav-emr-btn">📋 Copy EMR Note</button>
+      <button class="nav-btn nav-btn-ghost" onclick="window.print()">Print</button>
+      <button class="nav-btn nav-btn-primary" id="nav-emr-btn">Copy Summary</button>
     </div>
   </div>
 </nav>
@@ -54,10 +65,10 @@
 <div class="subnav">
   <div class="subnav-inner">
     <div class="subnav-tab active" data-panel="primary">
-      <span class="tab-icon">⚡</span> Multimodal ICU Deterioration
+      <span class="tab-icon">⚡</span> Risk Calculator
     </div>
     <div class="subnav-tab" data-panel="patients">
-      <span class="tab-icon">🛏️</span> ICU Patients &amp; Beds
+      <span class="tab-icon">🛏️</span> ICU Patient Overview
     </div>
     <div class="subnav-tab" data-panel="sofa">
       <span class="tab-icon">🫀</span> SOFA Score
@@ -88,9 +99,9 @@
   <div class="alert-banner">
     <span>⚠️</span>
     <span>
-      <strong>RESEARCH & DECISION SUPPORT:</strong> MEDGUARD AI is an academic ML system validated on MIMIC-IV for research. Not a certified diagnostic device — supplement, do not replace, clinical judgment.
+      <strong>RESEARCH USE ONLY:</strong> MEDGUARD AI is an academic ML system validated on MIMIC-IV for research. Not a certified diagnostic device — supplement, do not replace, clinical judgment.
     </span>
-    <span class="alert-badge">MIMIC-IV Validated · AUROC 0.959</span>
+    <span class="alert-badge">SYNTHETIC DEMONSTRATION</span>
   </div>
 
   <!-- Calculator Header -->
@@ -101,14 +112,14 @@
       <span>ICU</span>
       <span style="color:var(--navy);font-weight:700">Multimodal Deterioration Risk</span>
     </div>
-    <h1 class="calc-title">Multimodal ICU Deterioration &amp; 48-Hour Mortality Risk Score</h1>
+    <h1 class="calc-title">ICU Deterioration and Mortality Risk</h1>
     <p class="calc-desc">
       Integrates 18 continuous physiological telemetry streams with unstructured clinical notes via a BioBERT + Temporal-GRU + XGBoost ensemble to predict ICU deterioration and 48-hour mortality risk in adult inpatients.
     </p>
     <div class="badge-row">
-      <span class="badge badge-blue">★ AUROC 0.959 [0.926–0.988]</span>
-      <span class="badge badge-blue">PR-AUC 0.863</span>
-      <span class="badge badge-green">✓ Held-out MIMIC-IV (N=90)</span>
+      
+      
+      
       <span class="badge badge-teal">Zero-Leakage 24h Window</span>
       <span class="badge badge-gray">Monte Carlo Dropout (30×)</span>
       <span class="badge badge-gray">Multi-Horizon 6h–48h</span>
@@ -752,7 +763,7 @@ Output: Calibrated P(mortality within 48h) ∈ [0, 1]
 
       <!-- Outcome -->
       <div class="pt-detail-section">
-        <div class="pt-detail-section-title">Outcome (MIMIC-IV Label)</div>
+        <div class="pt-detail-section-title">Synthetic Outcome Placeholder</div>
         <div id="d-mortality-badge"></div>
       </div>
 
